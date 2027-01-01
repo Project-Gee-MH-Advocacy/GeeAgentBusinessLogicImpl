@@ -1,5 +1,7 @@
 # GeeAgentBusinessLogicImpl
 
+[ProjectGee.com](https://projectgee.com/) · [How Gee works](https://projectgee.com/rights/how-it-works) · [Technical documentation](https://github.com/Project-Gee-MH-Advocacy/GeeTechnicalDocumentation#readme)
+
 [GeeBackendService](https://github.com/Project-Gee-MH-Advocacy/GeeBackendService) · [Agent guide](https://github.com/Project-Gee-MH-Advocacy/GeeBackendService/tree/main/agent) · [Java entry point](src/main/java/com/projectgee/businesslogic/GeeAgentBusinessLogicImpl.java)
 
 **Public Java 21 library for Project Gee**
@@ -12,7 +14,8 @@ The backend owns the Lambda event, worker pool, cancellation signal and metrics 
 
 ## Run the package by itself
 
-Use JDK 21, Bash, Git, tar, jq and either sha256sum or shasum. From this repository's root, run
+> **Local verification** · GitHub Actions is paused. Run the tests from this repository’s root
+> with JDK 21, Bash, Git, tar, jq and either sha256sum or shasum.
 
 ```bash
 bash scripts/test.sh
