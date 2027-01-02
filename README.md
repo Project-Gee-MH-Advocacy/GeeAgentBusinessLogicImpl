@@ -2,7 +2,7 @@
 
 [ProjectGee.com](https://projectgee.com/) · [How Gee works](https://projectgee.com/rights/how-it-works) · [Technical documentation](https://github.com/Project-Gee-MH-Advocacy/GeeTechnicalDocumentation#readme)
 
-[GeeBackendService](https://github.com/Project-Gee-MH-Advocacy/GeeBackendService) · [Agent guide](https://github.com/Project-Gee-MH-Advocacy/GeeBackendService/tree/main/agent) · [Java entry point](src/main/java/com/projectgee/businesslogic/GeeAgentBusinessLogicImpl.java)
+[GeeBackendService](https://github.com/Project-Gee-MH-Advocacy/GeeBackendService) · [Agent guide](https://github.com/Project-Gee-MH-Advocacy/GeeBackendService/tree/main/agent) · [Java entry point](src/com/projectgee/businesslogic/GeeAgentBusinessLogicImpl.java)
 
 **Public Java 21 library for Project Gee**
 
@@ -30,7 +30,7 @@ The tests use fictional passages and simulated model calls. The temporary JARs a
 For offline tests, set `GEE_SOURCES` to an absolute directory with Git clones of GeeBackendService,
 GeeAgentOrchestrator, GeeAgentFactChecker and GeeLargeLanguageModelPrompts. Each clone must contain
 the pinned commit. Otherwise the runner fetches the public inputs from GitHub.
-Run `java test/scripts/ScriptsTestShTest.java` to check the launcher and its failure paths.
+Run `java tst/com/projectgee/scripts/ScriptsTestShTest.java` to check the launcher and its failure paths.
 
 ## How a decision is made
 
@@ -56,7 +56,7 @@ flowchart TD
 
 Create `GeeAgentBusinessLogicImpl` with a caller-owned bounded executor and one total duration.
 Call `run(selection, sources, cancelled, observer)` with a confirmed selection, trusted topic labels,
-catalogue, separate [draft and review callbacks](src/main/java/com/projectgee/businesslogic/AnswerModel.java),
+catalogue, separate [draft and review callbacks](src/com/projectgee/businesslogic/AnswerModel.java),
 a cancellation signal and an event observer. Keep both signals nonblocking. Only the caller closes the executor.
 
 The model callbacks receive the remaining budget. A review sees only cited originals. The Fact Checker verifies
@@ -66,8 +66,8 @@ The result is `UNAVAILABLE` with no draft or verdict. Keep prompts, passages and
 
 ## Change and verify a rule
 
-For a citation change, edit [DraftGenerator](src/main/java/com/projectgee/businesslogic/DraftGenerator.java)
-and add a synthetic case in [BusinessLogicTest](src/test/java/com/projectgee/businesslogic/BusinessLogicTest.java).
+For a citation change, edit [DraftGenerator](src/com/projectgee/businesslogic/DraftGenerator.java)
+and add a synthetic case in [BusinessLogicTest](tst/com/projectgee/businesslogic/BusinessLogicTest.java).
 Run the isolated tests. Once the change lands, update the GeeAgentBusinessLogicImpl commit in the
 [backend source lock](https://github.com/Project-Gee-MH-Advocacy/GeeBackendService/blob/main/agent/sources.lock).
 Run `bash agent/scripts/test-build.sh` from the backend root. This checks the exact revision with the
@@ -75,3 +75,10 @@ Lambda adapter, verifies repeatable builds and tests recovery from a bad prompt 
 
 If a change fails, restore the last reviewed pin and rebuild. Report only the failing check,
 revision and fictional scenario. Keep model inputs, drafts and patient data out of reports.
+
+## Build checks
+
+Run `make build` with [GeeTestingPlatform](https://github.com/Project-Gee-MH-Advocacy/GeeTestingPlatform#build-with-java-checks)
+beside this checkout. Follow its setup for JDK 21, Node.js 24, Checkstyle
+and JaCoCo. The build checks Java packages, style and script tests.
+Production Java requires 100% branch and at least 90% line coverage.
