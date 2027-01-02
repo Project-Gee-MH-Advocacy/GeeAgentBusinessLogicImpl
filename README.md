@@ -4,10 +4,8 @@
 
 [GeeBackendService](https://github.com/Project-Gee-MH-Advocacy/GeeBackendService) · [Agent guide](https://github.com/Project-Gee-MH-Advocacy/GeeBackendService/tree/main/agent) · [Java entry point](src/main/java/com/projectgee/businesslogic/GeeAgentBusinessLogicImpl.java)
 
-**Public Java 21 library for Project Gee**
-
-The backend gives this package a typed selection and a catalogue. It gets back a verified answer or
-an outcome without text. The package chooses the prompts, requests one draft and checks the evidence.
+The Java 21 DEV agent uses this library to turn a confirmed selection into a checked answer.
+Only `READY` carries a draft and its evidence. Every other outcome leaves the caller with no answer text.
 The backend owns the Lambda event, worker pool, cancellation signal and metrics delivery.
 
 [Run locally](#run-the-package-by-itself) · [Follow a decision](#how-a-decision-is-made) · [Change a rule](#change-and-verify-a-rule)
@@ -26,6 +24,11 @@ files in this checkout, including local edits. It takes the RPC schemas, build t
 [dependency pins](https://github.com/Project-Gee-MH-Advocacy/GeeBackendService/blob/a6fa4f4890051245652d3d9b313a70ca497e5d08/agent/sources.lock)
 from a fixed public backend revision. It excludes that revision's business logic and Lambda handler.
 The tests use fictional passages and simulated model calls. The temporary JARs are removed on exit.
+
+With the four dependencies listed below beside this checkout, run `GEE_SOURCES="$(cd .. && pwd)" bash scripts/test.sh`.
+If Git cannot find a revision, check the history in the named clone. The standalone test reads
+its own [backend revision](scripts/test.sh). The backend build reads a separate
+[business logic pin](https://github.com/Project-Gee-MH-Advocacy/GeeBackendService/blob/main/agent/sources.lock).
 
 For offline tests, set `GEE_SOURCES` to an absolute directory with Git clones of GeeBackendService,
 GeeAgentOrchestrator, GeeAgentFactChecker and GeeLargeLanguageModelPrompts. Each clone must contain
@@ -52,6 +55,8 @@ flowchart TD
     B -->|No| H["Return outcome only"]
     D -->|No| H
     F -->|No| H
+    G --> caller["DEV handler"]
+    H --> caller
 ```
 
 Create `GeeAgentBusinessLogicImpl` with a caller-owned bounded executor and one total duration.
@@ -60,9 +65,13 @@ catalogue, separate [draft and review callbacks](src/main/java/com/projectgee/bu
 a cancellation signal and an event observer. Keep both signals nonblocking. Only the caller closes the executor.
 
 The model callbacks receive the remaining budget. A review sees only cited originals. The Fact Checker verifies
-the draft against the full evidence for the selected edition. For example, a passage about maps at the
-welcome desk cannot support a promise of postal delivery, even when the reviewer approves it.
-The result is `UNAVAILABLE` with no draft or verdict. Keep prompts, passages and drafts out of logs.
+the draft against the full evidence for the selected edition. Keep prompts, passages and drafts out of logs.
+
+**Trace the map example** in `BusinessLogicTest` using the test link below.
+The passage says printed maps are available at the welcome desk. The same reviewer approves both drafts.
+
+- Repeating the passage gives `STARTED` then `READY`, with an accepted verdict.
+- Promising delivery by post gives `STARTED` then `UNAVAILABLE`. Both draft and verdict are absent.
 
 ## Change and verify a rule
 
