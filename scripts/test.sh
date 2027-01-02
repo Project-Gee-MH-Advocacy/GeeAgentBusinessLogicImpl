@@ -20,5 +20,9 @@ git -C "$repo" archive "$revision:agent" .java-version build.sh GeeRpcFormat \
   sources.lock prompts.sha256 | tar -xf - -C "$work"
 cmp .java-version "$work/.java-version"
 mkdir "$work/GeeAgentBusinessLogicImpl"
-cp -R src "$work/GeeAgentBusinessLogicImpl/"
+# The locked backend consumes the original source layout.
+legacy="$work/GeeAgentBusinessLogicImpl/src"
+mkdir -p "$legacy/main" "$legacy/test"
+cp -R src "$legacy/main/java"
+cp -R tst "$legacy/test/java"
 bash "$work/build.sh" --logic-only
